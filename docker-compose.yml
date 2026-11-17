@@ -1,0 +1,9 @@
+services:
+  adventurelog:
+    image: 
+zipsm15/adventurelog
+:
+beta
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
