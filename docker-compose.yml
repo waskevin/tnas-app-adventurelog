@@ -4,3 +4,30 @@ services:
     restart: unless-stopped
     environment:
       TZ: Asia/Shanghai
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:10055}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: adventurelog
+      DB_USER: adventurelog
+      DB_PASSWORD: ${DB_PASSWORD:-change-this-password}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "10055:80"
+    volumes:
+      - ./data:/data
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: adventurelog
+      POSTGRES_USER: adventurelog
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change-this-password}
+    volumes:
+      - ./postgresql:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U adventurelog -d adventurelog"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
